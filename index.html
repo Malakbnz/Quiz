@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigone : DUR vs INTELLIGENT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #fdfcf0; 
+    --text: #1a1a1a;
+    --accent: #ff4d4d; /* Rouge Antigone */
+    --smart: #2ecc71; /* Vert Créon (Pragmatisme) */
+    --dur: #3498db;
+    --both: #9b59b6;
+    --border: #222;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(#d1d1d1 1px, transparent 1px);
+    background-size: 25px 25px;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  .game-card {
+    background: #fff;
+    width: 90%;
+    max-width: 550px;
+    padding: 40px;
+    border: 4px solid var(--border);
+    box-shadow: 15px 15px 0px var(--border);
+    position: relative;
+    transform: rotate(-0.5deg);
+  }
+
+  h1 {
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 2.2rem;
+    margin: 0 0 10px 0;
+    line-height: 1;
+  }
+
+  .progress-container {
+    width: 100%;
+    height: 14px;
+    background: #eee;
+    border: 3px solid var(--border);
+    margin: 20px 0;
+  }
+  #progressBar {
+    width: 0%;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .phrase-box {
+    font-size: 1.3rem;
+    padding: 25px;
+    margin: 20px 0;
+    background: #f9f9f9;
+    border: 2px solid var(--border);
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .source-tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .choices {
+    display: grid;
+    gap: 12px;
+  }
+
+  button {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 14px;
+    border: 3px solid var(--border);
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.1s;
+    position: relative;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0px var(--border);
+  }
+
+  button:active {
+    transform: translate(0, 0);
+    box-shadow: 0px 0px 0px var(--border);
+  }
+
+  #durBtn:hover { background: var(--dur); color: white; }
+  #intelligentBtn:hover { background: var(--smart); color: white; }
+  #bothBtn:hover { background: var(--both); color: white; }
+
+  #feedback {
+    font-weight: 700;
+    margin-top: 20px;
+    min-height: 60px;
+    border-top: 2px solid #eee;
+    padding-top: 15px;
+  }
+
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  #game, #result { display: none; }
+</style>
+</head>
+<body>
+
+<div class="game-card" id="mainCard">
+  <div id="intro">
+    <h1>ANTIGONE<br><span style="color:var(--accent)">DUR</span> VS <span style="color:var(--smart)">INTELLIGENT</span></h1>
+    <p>Analyse les situations de la pièce de Jean Anouilh. Est-ce un effort brut ou une stratégie efficace ?</p>
+    <button id="startBtn" style="width:100%; background: var(--text); color: #fff; margin-top:20px;">LANCER L'ANALYSE →</button>
+  </div>
+
+  <div id="game">
+    <div class="progress-container"><div id="progressBar"></div></div>
+    <div class="phrase-box">
+      <span class="source-tag">Situation :</span>
+      <div id="phraseText"></div>
+    </div>
+    <div class="choices">
+      <button id="durBtn">TRAVAIL DUR ✋</button>
+      <button id="intelligentBtn">TRAVAIL INTELLIGENT 🧠</button>
+      <button id="bothBtn">LES DEUX ✋🧠</button>
+    </div>
+    <div id="feedback"></div>
+    <button id="nextBtn" style="display:none; width:100%; margin-top:10px; background:#eee;">CONTINUER</button>
+  </div>
+
+  <div id="result">
+    <h1>BILAN</h1>
+    <p>Ton score d'analyse :</p>
+    <div id="finalScore" style="font-size: 3.5rem; font-weight: 900; margin: 20px 0; color:var(--accent)"></div>
+    <button onclick="location.reload()" style="width:100%">REVOIR LA PIÈCE ?</button>
+  </div>
+</div>
+
+<script>
+const phrases = [
+  { text: "Antigone creuse la terre avec ses mains (et une pelle d'enfant) pour enterrer son frère.", answer: "dur", explanation: "C'est un effort physique dérisoire et symbolique face à l'énormité de la tâche." },
+  { text: "Créon ordonne de surveiller le corps de Polynice 24h/24 pour piéger le coupable.", answer: "intelligent", explanation: "Stratégie de délégation efficace : il utilise son pouvoir pour faire appliquer la loi sans effort personnel." },
+  { text: "Ismène conseille à sa sœur de réfléchir car Créon est le plus fort.", answer: "intelligent", explanation: "Elle privilégie la survie et le pragmatisme plutôt que le sacrifice immédiat." },
+  { text: "Le Garde Jonas accumule les détails dans son rapport pour se protéger de la colère du roi.", answer: "dur", explanation: "C'est l'effort du subalterne qui subit la pression hiérarchique." },
+  { text: "Créon déploie toute sa rhétorique pour convaincre Antigone de sauver sa vie en secret.", answer: "both", explanation: "Il utilise son intelligence politique tout en s'épuisant nerveusement dans ce duel verbal." },
+  { text: "Antigone refuse le bonheur médiocre et choisit de mourir pour son idéal.", answer: "dur", explanation: "C'est la résistance pure (le 'Non'), sans aucun calcul de gain personnel." },
+  { text: "Les gardes endurent leur tour de garde en jouant aux cartes, indifférents au drame.", answer: "dur", explanation: "Ils effectuent une tâche pénible de manière mécanique, comme des exécutants aveugles." },
+  { text: "Antigone se lève en secret à l'aube pour agir avant que la maison ne s'éveille.", answer: "intelligent", explanation: "Elle organise son action pour éviter d'être interceptée par ses proches." },
+  { text: "Créon révèle à Antigone que ses deux frères étaient des voyous pour la décourager.", answer: "intelligent", explanation: "Manipulation psychologique visant à vider l'acte d'Antigone de son sens héroïque." },
+  { text: "Hémon supplie son père et explose de douleur, incapable de raisonner Créon.", answer: "dur", explanation: "Il est dans le cri et l'émotion brute, sans aucune stratégie pour influencer le Conseil." }
+];
+
+let current = 0;
+let score = 0;
+
+const elements = {
+  startBtn: document.getElementById("startBtn"),
+  intro: document.getElementById("intro"),
+  game: document.getElementById("game"),
+  phraseText: document.getElementById("phraseText"),
+  feedback: document.getElementById("feedback"),
+  progressBar: document.getElementById("progressBar"),
+  result: document.getElementById("result"),
+  finalScore: document.getElementById("finalScore"),
+  nextBtn: document.getElementById("nextBtn"),
+  card: document.getElementById("mainCard")
+};
+
+elements.startBtn.onclick = () => {
+  elements.intro.style.display = "none";
+  elements.game.style.display = "block";
+  loadPhrase();
+};
+
+function loadPhrase() {
+  if(current >= phrases.length) return endGame();
+  
+  elements.phraseText.textContent = phrases[current].text;
+  elements.feedback.textContent = "";
+  elements.nextBtn.style.display = "none";
+  elements.progressBar.style.width = (current / phrases.length) * 100 + "%";
+  
+  document.querySelectorAll('.choices button').forEach(btn => btn.disabled = false);
+}
+
+function checkAnswer(choice) {
+  const correct = phrases[current].answer;
+  const isCorrect = choice === correct;
+  
+  document.querySelectorAll('.choices button').forEach(btn => btn.disabled = true);
+
+  if(isCorrect) {
+    score++;
+    elements.feedback.innerHTML = `<span style="color:var(--smart)">VRAI.</span><br><small style="font-weight:normal">${phrases[current].explanation}</small>`;
+  } else {
+    elements.feedback.innerHTML = `<span style="color:var(--accent)">ERREUR.</span><br><small style="font-weight:normal">${phrases[current].explanation}</small>`;
+    elements.card.classList.add('shake');
+    setTimeout(() => elements.card.classList.remove('shake'), 400);
+  }
+  
+  elements.nextBtn.style.display = "block";
+}
+
+document.getElementById("durBtn").onclick = () => checkAnswer("dur");
+document.getElementById("intelligentBtn").onclick = () => checkAnswer("intelligent");
+document.getElementById("bothBtn").onclick = () => checkAnswer("both");
+
+elements.nextBtn.onclick = () => {
+  current++;
+  loadPhrase();
+};
+
+function endGame() {
+  elements.game.style.display = "none";
+  elements.result.style.display = "block";
+  elements.progressBar.style.width = "100%";
+  elements.finalScore.textContent = `${score} / ${phrases.length}`;
+}
+</script>
+
+</body>
+</html>
